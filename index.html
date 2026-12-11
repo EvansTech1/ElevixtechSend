@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Elevixtech Send — Preview v2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #FAF8FF;
+    --bg-soft-2: #F3EEFF;
+    --border: #E9E0FF;
+    --border-strong: #D8C8FF;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-mute: #64748b;
+    --accent: #7c3aed;
+    --accent-soft: #a855f7;
+  }
+  html.dark {
+    --bg: #0b0b14;
+    --bg-soft: #131321;
+    --bg-soft-2: #1a1a2e;
+    --border: #2a2a45;
+    --border-strong: #3a3a60;
+    --text: #f1f1f7;
+    --text-soft: #c9c9dd;
+    --text-mute: #8f8fb0;
+    --accent: #a78bfa;
+    --accent-soft: #d8b4fe;
+  }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .surface { background: var(--bg-soft); }
+  .surface-2 { background: var(--bg-soft-2); }
+  .border-tint { border-color: var(--border); }
+  .border-tint-strong { border-color: var(--border-strong); }
+  .text-soft { color: var(--text-soft); }
+  .text-mute { color: var(--text-mute); }
+  .txt-input { background: var(--bg); color: var(--text); border-color: var(--border); }
+  .txt-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,.15); }
+  html.dark .txt-input:focus { box-shadow: 0 0 0 3px rgba(167,139,250,.2); }
+  .btn-gradient {
+    background-image: linear-gradient(to right, #7c3aed, #9333ea, #ec4899);
+    box-shadow: 0 4px 14px rgba(168,85,247,.25);
+    transition: all .15s ease;
+  }
+  .btn-gradient:hover { filter: brightness(1.05); }
+  .btn-gradient:active { transform: scale(.99); }
+  .btn-gradient:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+  .line-clamp-3 { display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+  .fade-in { animation: fade .25s ease; }
+  @keyframes fade { from { opacity:0; transform: translateY(4px);} to {opacity:1; transform:none;} }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin .8s linear infinite; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  html.dark body { color-scheme: dark; }
+  .risk-low { background: rgba(16,185,129,.12); color: #059669; }
+  .risk-med { background: rgba(245,158,11,.15); color: #b45309; }
+  .risk-high { background: rgba(239,68,68,.14); color: #b91c1c; }
+  html.dark .risk-low { color: #6ee7b7; }
+  html.dark .risk-med { color: #fcd34d; }
+  html.dark .risk-high { color: #fca5a5; }
+  .email-link { color: #059669; font-weight: 600; font-size: 1.125rem; transition: color 0.2s; }
+  .email-link:hover { color: #047857; text-decoration: underline; }
+  html.dark .email-link { color: #6ee7b7; }
+  html.dark .email-link:hover { color: #34d399; }
+</style>
+</head>
+<body class="antialiased">
+<div id="app"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useMemo, useEffect, useRef, createElement: h, Fragment } = React;
+
+/* ============ Constants ============ */
+const FOCUS_OPTIONS = [
+  { id: 'Marketing & Growth', description: 'Value proposition, trust signals, conversion hooks' },
+  { id: 'Security Gaps', description: 'HTTPS, security headers, public trust safeguards' },
+  { id: 'SEO & Visibility', description: 'Title, meta, headings, canonicals, alt text' },
+  { id: 'Product Experience', description: 'Product presentation, clarity, structured data' },
+  { id: 'Store Design & Customer Experience', description: 'Mobile viewport, layout, navigation' },
+  { id: 'Technical Health', description: 'Speed, status codes, structural fundamentals' },
+  { id: 'Custom Focus', description: 'Your own investigation angle' },
+];
+
+const SPAM_TRIGGERS = [
+  'free', 'guaranteed', 'act now', 'limited time', 'urgent', 'risk-free', 'no obligation',
+  'click here', 'buy now', 'order now', '100%', 'winner', 'cash', 'prize', 'claim now',
+  'amazing', 'incredible deal', 'special promotion', 'make money', 'work from home',
+  'dear friend', 'congratulations', 'call immediately', 'expires today', 'instant',
+  'lowest price', 'cheapest', 'no cost', 'no hidden', 'unsecured', 'viagra', 'cialis',
+];
+
+const FREE_MAIL_DOMAINS = new Set([
+  'gmail.com','yahoo.com','outlook.com','hotmail.com','aol.com','icloud.com','me.com',
+  'protonmail.com','proton.me','gmx.com','yandex.com','mail.com','zoho.com',
+  'live.com','msn.com','yahoo.co.uk','yahoo.ca','yopmail.com','rediffmail.com',
+  'fastmail.com','tutanota.com','web.de','qq.com','163.com','126.com',
+]);
+
+const PROVIDER_HINTS = [
+  { re: /shopify/i, name: 'Shopify' },
+  { re: /woocommerce|wp-content/i, name: 'WooCommerce' },
+  { re: /bigcommerce/i, name: 'BigCommerce' },
+  { re: /squarespace/i, name: 'Squarespace' },
+  { re: /wix/i, name: 'Wix' },
+];
+
+/* ============ Utils ============ */
+const EMAIL_RE = /^[^\s@<>()[\]\\.,;:\s@"]+(\.[^\s@<>()[\]\\.,;:\s@"]+)*@[^\s@<>()[\]\\.,;:\s@"]+\.[^\s@<>()[\]\\.,;:\s@"]{2,}$/i;
+
+function normalizeUrl(raw) {
+  const t = (raw || '').trim();
+  if (!t) return { valid: true, url: null };
+  const c = /^https?:\/\//i.test(t) ? t : `https://${t}`;
+  try {
+    const u = new URL(c);
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname.includes('.')) return { valid: false, url: null };
+    return { valid: true, url: u.toString() };
+  } catch { return { valid: false, url: null }; }
+}
+
+function parseRecipients(text, commonUrl, batchIssue) {
+  const common = normalizeUrl(commonUrl);
+  const seen = new Set();
+  let dupes = 0;
+  const entries = [];
+  (text || '').split(/\r?\n/).forEach((line, idx) => {
+    const t = line.trim();
+    if (!t) return;
+    const parts = t.split(',').map(p => p.trim());
+    const email = (parts[0] || '').toLowerCase();
+    const validEmail = EMAIL_RE.test(email);
+    let rawUrl = ''; let merchantName = null;
+    if (parts[1]) {
+      if (parts[1].includes('.') || /^https?:\/\//i.test(parts[1])) {
+        rawUrl = parts[1]; if (parts[2]) merchantName = parts[2];
+      } else { merchantName = parts[1]; if (parts[2]) rawUrl = parts[2]; }
+    }
+    const lineUrl = rawUrl ? normalizeUrl(rawUrl) : { valid: true, url: null };
+    const url = lineUrl.url ?? (common.valid ? common.url : null);
+    const dup = validEmail && seen.has(email);
+    if (validEmail && !dup) seen.add(email);
+    else if (dup) dupes++;
+    let error = null;
+    if (!validEmail) error = 'Invalid email';
+    else if (!lineUrl.valid) error = `Invalid URL "${rawUrl}"`;
+    else if (dup) error = 'Duplicate email';
+    entries.push({
+      line: idx + 1, raw: t, email, storeUrl: url, merchantName,
+      manualIssue: batchIssue.trim() || null,
+      validEmail, validUrl: lineUrl.valid, duplicate: dup, error,
+    });
+  });
+  return {
+    entries,
+    valid: entries.filter(e => e.validEmail && e.validUrl && !e.duplicate),
+    invalid: entries.filter(e => !e.validEmail || !e.validUrl),
+    duplicateCount: dupes,
+    commonValid: common.valid,
+  };
+}
+
+function dedupeText(text) {
+  const seen = new Set();
+  return (text || '').split(/\r?\n/).filter(line => {
+    const t = line.trim(); if (!t) return false;
+    const email = t.split(',')[0].trim().toLowerCase();
+    if (EMAIL_RE.test(email)) { if (seen.has(email)) return false; seen.add(email); }
+    return true;
+  }).join('\n');
+}
+
+function downloadBlob(content, mime, filename) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCsv(entries) {
+  const header = ['Email', 'Store URL', 'Merchant Name', 'Manual Issue', 'Status'];
+  const rows = entries.map(e => [e.email, e.storeUrl || '', e.merchantName || '', e.manualIssue || '', e.error || 'Valid']);
+  const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = [header, ...rows].map(r => r.map(esc).join(',')).join('\n');
+  downloadBlob(csv, 'text/csv;charset=utf-8;', `elevixtech-recipients-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function gmailComposeUrl(to, subject, body) {
+  const q = new URLSearchParams({ view: 'cm', fs: '1', to: (to||'').trim(), su: (subject||'').trim(), body: (body||'').trim() });
+  return `https://mail.google.com/mail/?${q.toString()}`;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); return true;
+    } catch { return false; }
+  }
+}
+
+function isFreeMail(email) {
+  const d = (email.split('@')[1] || '').toLowerCase();
+  return FREE_MAIL_DOMAINS.has(d);
+}
+
+function storeNameFromUrl(url) {
+  if (!url) return null;
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    const base = host.split('.')[0];
+    return base.charAt(0).toUpperCase() + base.slice(1);
+  } catch { return null; }
+}
+
+function guessProvider(url) {
+  if (!url) return null;
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    if (/myshopify\.com/.test(h)) return 'Shopify';
+  } catch {}
+  return null;
+}
+
+/* ============ Mock AI ============ */
+function seedFromString(s) {
+  let n = 0; for (let i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0;
+  return n;
+}
+const PRODUCT_POOL = {
+  apparel: ['linen shirts', 'summer dresses', 'everyday denim', 'knitwear'],
+  coffee: ['single-origin coffee beans', 'espresso blends', 'pour-over kits'],
+  home: ['ceramic planters', 'linen bedding', 'woven baskets'],
+  beauty: ['serums', 'cleansers', 'SPF moisturizers'],
+  gadget: ['wireless earbuds', 'smart chargers', 'compact keyboards'],
+  default: ['featured collections', 'best sellers', 'seasonal bundles'],
+};
+function guessCategory(domain) {
+  const d = (domain || '').toLowerCase();
+  if (/cloth|fash|wear|apparel|denim|atelier/.test(d)) return 'apparel';
+  if (/coffee|roast|brew|cafe/.test(d)) return 'coffee';
+  if (/home|interior|decor|linen|furni/.test(d)) return 'home';
+  if (/skin|beauty|glow|cosmet/.test(d)) return 'beauty';
+  if (/tech|gadget|audio|device/.test(d)) return 'gadget';
+  return 'default';
+}
+
+function mockGenerate({ email, storeUrl, merchantName, manualIssue, focuses, customFocus, extra, sender }) {
+  const name = storeNameFromUrl(storeUrl);
+  const domain = storeUrl ? new URL(storeUrl).hostname.replace(/^www\./, '') : '';
+  const seed = seedFromString(domain + email + focuses.join(',') + (customFocus || ''));
+  const pick = arr => arr[seed % arr.length];
+  const category = guessCategory(domain);
+  const products = PRODUCT_POOL[category];
+  const product = pick(products);
+
+  const noStore = !storeUrl && !manualIssue;
+  if (noStore) {
+    const greet = merchantName ? `Hi ${merchantName},` : 'Hello,';
+    return {
+      needsInfo: true,
+      subject: `Quick question about ${name || 'your online store'}`,
+      body: `${greet}\n\nI was hoping to share a tailored observation about ${focuses.join(', ') || 'your store'}, but I don't have your store link yet.\n\nIf you reply with your store URL, I'll send back specific, practical notes you can act on — no generic checklist.\n\nWould a quick review be useful to you?\n\nBest regards,\n${sender.name}\n${sender.role}`,
+      investigation: {
+        merchantName: merchantName || null, storeName: null, relevantProducts: [],
+        websiteIssues: [], affectedSections: [],
+        businessImpact: 'Store URL or manual observation needed to produce specific findings.',
+        possibleImprovements: ['Provide a store URL or manual observation.'],
+        dataSource: 'insufficient_info',
+      },
+    };
+  }
+
+  const obs = [];
+  if (focuses.includes('SEO & Visibility')) obs.push(`the meta description on ${name || domain}'s homepage is either missing or shorter than the ideal snippet length`);
+  if (focuses.includes('Security Gaps')) obs.push(`the storefront is served over HTTPS, but some hardening headers (like a strict Content-Security-Policy) aren't set`);
+  if (focuses.includes('Store Design & Customer Experience')) obs.push(`the mobile homepage layout is a bit dense — the first fold is dominated by a large hero before any ${product} is visible`);
+  if (focuses.includes('Product Experience')) obs.push(`the ${product} listing pages could surface structured product data (price, availability, reviews) more clearly`);
+  if (focuses.includes('Technical Health')) obs.push(`the homepage response could be leaner — several render-blocking assets load before the first meaningful paint`);
+  if (focuses.includes('Marketing & Growth')) obs.push(`the value proposition on the ${product} collection is clear, though a short trust strip (returns, shipping, reviews) would help reinforce it above the fold`);
+  if (focuses.includes('Custom Focus') && customFocus) obs.push(customFocus.replace(/\.$/, ''));
+  if (!obs.length && manualIssue) obs.push(manualIssue);
+
+  const observation = obs[0] || `the ${product} collection could benefit from clearer merchandising cues`;
+  const greet = merchantName ? `Hi ${merchantName},` : name ? `Hi team at ${name},` : 'Hello,';
+  const extraLine = extra ? `\n\n${extra}` : '';
+  const provider = guessProvider(storeUrl);
+  const providerLine = provider ? ` I noticed your store runs on ${provider}, which makes these tweaks especially quick to implement.` : '';
+
+  const subject = pick([
+    `Quick observation about ${name || 'your store'}`,
+    `${name || 'Your store'} — one small improvement idea`,
+    `Noticed something on ${name || 'your storefront'}`,
+    `A quick note on your ${product} page`,
+  ]);
+
+  const body = `${greet}
+
+I came across ${name || 'your store'} while looking at ${product} and noticed ${observation}.
+
+This matters because shoppers often make a snap judgement before they reach the ${product} — clarity at that first touchpoint directly affects how many of them stay and explore.${providerLine}
+
+I help e-commerce brands tighten these small friction points without a full rebuild. If it's useful, I'd be happy to send a short, specific set of notes on ${focuses.join(', ') || 'the storefront'} — you can review them in under five minutes.${extraLine}
+
+Would a quick overview be helpful?
+
+Best regards,
+${sender.name}
+${sender.role}`;
+
+  return {
+    needsInfo: false, subject, body,
+    investigation: {
+      merchantName: merchantName || null,
+      storeName: name,
+      relevantProducts: [product],
+      websiteIssues: obs,
+      affectedSections: focuses.slice(),
+      businessImpact: 'Small clarity improvements at the first touchpoint typically lift engagement with product pages.',
+      possibleImprovements: ['Improve the identified area, then re-measure engagement.'],
+      dataSource: storeUrl ? 'store_url' : 'manual_issue',
+    },
+  };
+}
+
+/* ============ Risk Scanner ============ */
+function scanContent(subject, body) {
+  const flags = [];
+  const sLower = (subject || '').toLowerCase();
+  const bLower = (body || '').toLowerCase();
+  const full = sLower + ' ' + bLower;
+
+  const foundTriggers = [];
+  for (const t of SPAM_TRIGGERS) {
+    if (full.includes(t)) {
+      const where = sLower.includes(t) ? 'subject' : 'body';
+      foundTriggers.push({ word: t, where });
+    }
+  }
+  if (foundTriggers.length) {
+    flags.push({
+      id: 'triggers', severity: foundTriggers.length >= 3 ? 'high' : 'medium',
+      title: `Spam trigger words (${foundTriggers.length})`,
+      detail: foundTriggers.map(x => `"${x.word}" (${x.where})`).join(', '),
+      fixable: true,
+    });
+  }
+
+  const upperWords = (subject || '').split(/\s+/).filter(w => w.length > 2 && w === w.toUpperCase() && /[A-Z]/.test(w));
+  if (upperWords.length) {
+    flags.push({
+      id: 'caps', severity: upperWords.length >= 2 ? 'high' : 'medium',
+      title: `ALL CAPS words in subject (${upperWords.length})`,
+      detail: `Found: ${upperWords.join(', ')}`,
+      fixable: true,
+    });
+  }
+
+  const exclam = ((subject || '').match(/!/g) || []).length;
+  if (exclam >= 1) {
+    flags.push({
+      id: 'punct', severity: exclam >= 2 ? 'high' : 'medium',
+      title: `Excessive exclamation marks in subject (${exclam})`,
+      detail: 'Multiple "!" reads as promotional.',
+      fixable: true,
+    });
+  }
+
+  const linkCount = (body.match(/https?:\/\/[^\s]+/gi) || []).length;
+  if (linkCount > 3) {
+    flags.push({
+      id: 'links', severity: 'medium',
+      title: `Many links in body (${linkCount})`,
+      detail: 'Gmail filters commonly flag messages with 4+ links.',
+      fixable: false,
+    });
+  }
+
+  if (sLower.length > 78) {
+    flags.push({
+      id: 'len', severity: 'low',
+      title: `Subject is long (${sLower.length} chars)`,
+      detail: 'Keep under 78 chars for full mobile display.',
+      fixable: false,
+    });
+  }
+
+  if (!/(reply|respond|questions|thoughts|let me know|would you)/i.test(body || '')) {
+    flags.push({
+      id: 'reply', severity: 'low',
+      title: 'No reply-encouraging phrase in body',
+      detail: 'Emails that invite a reply tend to perform better.',
+      fixable: false,
+    });
+  }
+
+  const totalScore = flags.reduce((s, f) => s + (f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1), 0);
+  const level = totalScore === 0 ? 'low' : totalScore <= 3 ? 'low' : totalScore <= 6 ? 'medium' : 'high';
+
+  return { flags, level, score: totalScore, triggerList: foundTriggers };
+}
+
+function autoFixContent(subject, body, scan) {
+  let s = subject || '';
+  let b = body || '';
+  for (const t of scan.triggerList) {
+    const re = new RegExp(`\\b${t.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+    s = s.replace(re, '');
+    b = b.replace(re, '');
+  }
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/!+/g, '.').replace(/\s+\./g, '.');
+  s = s.replace(/\b([A-Z]{3,})\b/g, m => m.charAt(0) + m.slice(1).toLowerCase());
+  b = b.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return { subject: s, body: b };
+}
+
+/* ============ Icons ============ */
+const Ico = ({ d, size = 16, className = '' }) =>
+  h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+    strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className },
+    d.map((p, i) => h('path', { key: i, d: p })));
+const I = {
+  sparkles: ['M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z','M19 13l.9 2.1L22 16l-2.1.9L19 19l-.9-2.1L16 16l2.1-.9L19 13z'],
+  dash: ['M3 3h7v9H3z','M14 3h7v5h-7z','M14 12h7v9h-7z','M3 16h7v5H3z'],
+  chart: ['M3 3v18h18','M7 14l4-4 3 3 5-6'],
+  users: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M22 21v-2a4 4 0 0 0-3-3.87','M16 3.13a4 4 0 0 1 0 7.75'],
+  upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4','M17 8l-5-5-5 5','M12 3v12'],
+  gear: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+  mail: ['M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z','M22 6l-10 7L2 6'],
+  globe: ['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z','M2 12h20','M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
+  alert: ['M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z','M12 9v4','M12 17h.01'],
+  check: ['M20 6L9 17l-5-5'],
+  copycheck: ['M9 11l3 3L22 4','M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+  download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4','M7 10l5 5 5-5','M12 15V3'],
+  trash: ['M3 6h18','M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6','M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2','M10 11v6','M14 11v6'],
+  eye: ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  external: ['M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6','M15 3h6v6','M10 14L21 3'],
+  flask: ['M9 3h6','M10 3v6l-5 10a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9V3'],
+  chevdown: ['M6 9l6 6 6-6'],
+  chevup: ['M18 15l-6-6-6 6'],
+  search: ['M21 21l-4.35-4.35','M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],
+  copy: ['M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2z','M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
+  edit: ['M12 20h9','M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'],
+  clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z','M12 6v6l4 2'],
+  checkcircle: ['M22 11.08V12a10 10 0 1 1-5.93-9.14','M22 4L12 14.01l-3-3'],
+  x: ['M18 6L6 18','M6 6l12 12'],
+  loader: ['M21 12a9 9 0 1 1-6.219-8.56'],
+  info: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z','M12 16v-4','M12 8h.01'],
+  sun: ['M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z','M12 1v2','M12 21v2','M4.22 4.22l1.42 1.42','M18.36 18.36l1.42 1.42','M1 12h2','M21 12h2','M4.22 19.78l1.42-1.42','M18.36 5.64l1.42-1.42'],
+  moon: ['M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  scissors: ['M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','M20 4L8.12 15.88','M14.47 14.48L20 20','M8.12 8.12L12 12'],
+};
+const Icon = ({ name, size = 16, className = '' }) => h(Ico, { d: I[name] || [], size, className });
+
+/* ============ Header ============ */
+const Header = ({ active, onTab, onSettings, theme, onToggleTheme }) => {
+  const items = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'dash' },
+    { id: 'leads', label: 'Leads', icon: 'users' },
+    { id: 'analytics', label: 'Analytics', icon: 'chart' },
+    { id: 'prospects', label: 'Prospects', icon: 'users' },
+  ];
+  return h('header', { className: 'sticky top-0 z-30 bg-[var(--bg)]/90 backdrop-blur-md border-b border-tint' },
+    h('div', { className: 'mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6' },
+      h('div', { className: 'flex items-center gap-2.5' },
+        h('div', { className: 'flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-pink-500 text-white shadow-sm' },
+          h(Icon, { name: 'sparkles', size: 20 })),
+        h('span', { className: 'text-lg font-bold tracking-tight' },
+          'Elevixtech', h('span', { className: 'text-purple-600' }, 'Send'))
+      ),
+      h('nav', { className: 'hidden md:flex items-center gap-1 rounded-2xl surface p-1 border border-tint' },
+        items.map(i => h('button', {
+          key: i.id, onClick: () => onTab(i.id),
+          className: `flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+            active === i.id ? 'bg-[var(--bg)] text-purple-600 shadow-sm border border-tint' : 'text-soft hover:text-purple-600'
+          }`
+        }, h(Icon, { name: i.icon }), h('span', null, i.label)))
+      ),
+      h('div', { className: 'flex items-center gap-2' },
+        h('button', { onClick: onToggleTheme, 'aria-label': 'Toggle theme',
+          className: 'flex h-10 w-10 items-center justify-center rounded-xl border border-tint surface text-purple-600 hover:surface-2' },
+          h(Icon, { name: theme === 'dark' ? 'sun' : 'moon', size: 18 })),
+        h('button', { onClick: onSettings, 'aria-label': 'Settings',
+          className: 'flex h-10 w-10 items-center justify-center rounded-xl border border-tint surface text-purple-600 hover:surface-2' },
+          h(Icon, { name: 'gear', size: 18 }))
+      )
+    ),
+    h('div', { className: 'md:hidden border-t border-tint surface px-4 py-2 flex gap-1 overflow-x-auto' },
+      items.map(i => h('button', { key: i.id, onClick: () => onTab(i.id),
+        className: `flex-shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+          active === i.id ? 'bg-[var(--bg)] text-purple-600 border border-tint' : 'text-soft'
+        }` }, h(Icon, { name: i.icon, size: 14 }), i.label))
+    )
+  );
+};
+
+const Stat = ({ label, value, tone = 'slate' }) => {
+  const map = {
+    slate: 'border-tint surface text-[var(--text)]',
+    emerald: 'border-emerald-500/30 risk-low',
+    rose: 'border-rose-500/30 risk-high',
+    amber: 'border-amber-500/30 risk-med',
+  };
+  return h('div', { className: `rounded-xl border px-4 py-3 ${map[tone]}` },
+    h('div', { className: 'text-xs font-medium opacity-80' }, label),
+    h('div', { className: 'mt-0.5 text-xl font-bold' }, value));
+};
+
+/* ============ Recipients ============ */
+const RecipientsCard = ({ rawText, setRawText, commonUrl, setCommonUrl, batchIssue, setBatchIssue,
+  entries, validCount, invalidCount, duplicateCount, commonValid }) => {
+  const [mode, setMode] = useState('emails');
+  const validEntries = entries.filter(e => e.validEmail && e.validUrl && !e.duplicate);
+  const bulkUrls = useMemo(() => validEntries.map(e => e.storeUrl || '').join('\n'), [entries]);
+
+  const applyBulkUrls = (text) => {
+    const lines = text.split(/\r?\n/);
+    const map = new Map();
+    validEntries.forEach((e, i) => map.set(e.email, (lines[i] || '').trim()));
+    const next = rawText.split(/\r?\n/).map(line => {
+      const t = line.trim(); if (!t) return '';
+      const parts = t.split(',').map(p => p.trim());
+      const email = (parts[0] || '').toLowerCase();
+      if (!map.has(email)) return t;
+      const url = map.get(email);
+      const name = parts[2] ? `, ${parts[2]}` : '';
+      return url ? `${email}, ${url}${name}` : `${email}${name}`;
+    }).filter(Boolean).join('\n');
+    setRawText(next);
+  };
+
+  const missing = validEntries.filter(e => !e.storeUrl && !e.manualIssue && !batchIssue.trim()).length;
+
+  return h('section', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6 shadow-sm' },
+    h('div', { className: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' },
+      h('div', null,
+        h('h2', { className: 'text-lg font-semibold' }, 'Recipients Email'),
+        h('p', { className: 'text-sm text-soft' }, 'One email per line. Optional: ',
+          h('code', { className: 'rounded surface px-1.5 py-0.5 text-xs text-purple-600' }, 'email, https://store.com, MerchantName'))),
+      h('div', { className: 'inline-flex rounded-xl border border-tint surface p-1 self-start' },
+        ['emails', 'urls'].map(m => h('button', { key: m, onClick: () => setMode(m),
+          className: `flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+            mode === m ? 'bg-[var(--bg)] text-purple-600 shadow-sm' : 'text-soft hover:text-purple-600'
+          }` }, h(Icon, { name: m === 'emails' ? 'mail' : 'globe' }), m === 'emails' ? 'Emails' : 'URLs')))
+    ),
+    h('div', { className: 'mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4' },
+      h(Stat, { label: 'Total', value: entries.length }),
+      h(Stat, { label: 'Valid', value: validCount, tone: 'emerald' }),
+      h(Stat, { label: 'Invalid', value: invalidCount, tone: 'rose' }),
+      h(Stat, { label: 'Duplicates', value: duplicateCount, tone: 'amber' })),
+    mode === 'emails' ? h('div', { className: 'mt-5 space-y-4' },
+      h('textarea', { rows: 6, value: rawText, onChange: e => setRawText(e.target.value),
+        placeholder: 'merchant1@gmail.com, https://store1.com\nmerchant2@gmail.com, https://store2.com\nmerchant3@gmail.com',
+        className: 'txt-input w-full rounded-xl border px-4 py-3 text-sm' }),
+      h('div', { className: 'grid gap-4 sm:grid-cols-2' },
+        h('div', null,
+          h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Common Store URL (optional)'),
+          h('input', { value: commonUrl, onChange: e => setCommonUrl(e.target.value), placeholder: 'https://sharedstore.com',
+            className: `txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm ${!commonValid ? '!border-rose-400' : ''}` }),
+          !commonValid && h('p', { className: 'mt-1 text-xs text-rose-600' }, 'Invalid URL')),
+        h('div', null,
+          h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Batch Manual Issue (optional)'),
+          h('input', { value: batchIssue, onChange: e => setBatchIssue(e.target.value), placeholder: 'e.g., Missing meta descriptions',
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' }))
+      )
+    ) : h('div', { className: 'mt-5 space-y-4' },
+      h('div', null,
+        h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Common Store URL (applied to all)'),
+        h('input', { value: commonUrl, onChange: e => setCommonUrl(e.target.value), placeholder: 'https://store.com',
+          className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' })),
+      h('div', null,
+        h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Bulk URLs (one per line, matched in order)'),
+        h('textarea', { rows: 5, value: bulkUrls, onChange: e => applyBulkUrls(e.target.value),
+          className: 'txt-input w-full rounded-xl border px-4 py-3 text-sm' }))
+    ),
+    missing > 0 && h('div', { className: 'mt-4 rounded-xl border border-tint surface p-3 text-sm' },
+      `${missing} valid recipient(s) have no store URL or manual issue — the AI will not invent store details.`),
+    invalidCount > 0 && h('div', { className: 'mt-4 rounded-xl border border-rose-500/30 risk-high p-3.5' },
+      h('div', { className: 'flex items-center gap-2 text-xs font-semibold uppercase tracking-wide' },
+        h(Icon, { name: 'alert' }), `Invalid entries (${invalidCount})`),
+      h('ul', { className: 'mt-2 max-h-32 space-y-1 overflow-y-auto text-xs' },
+        entries.filter(e => !e.validEmail || !e.validUrl).map(e =>
+          h('li', { key: `${e.line}-${e.raw}` }, `Line ${e.line}: `, h('span', { className: 'font-mono' }, e.raw), ` — ${e.error}`)))
+    ),
+    h('div', { className: 'mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-tint pt-4' },
+      h('div', { className: 'flex flex-wrap gap-2' },
+        h('button', { onClick: () => setRawText(dedupeText(rawText)), disabled: duplicateCount === 0,
+          className: 'inline-flex items-center gap-1.5 rounded-xl border border-tint surface px-3.5 py-2 text-xs font-semibold text-purple-600 hover:surface-2 disabled:opacity-40' },
+          h(Icon, { name: 'copycheck' }), `Remove Duplicates${duplicateCount ? ` (${duplicateCount})` : ''}`),
+        h('button', { onClick: () => { setRawText(''); setCommonUrl(''); setBatchIssue(''); },
+          disabled: !rawText && !commonUrl && !batchIssue,
+          className: 'inline-flex items-center gap-1.5 rounded-xl border border-tint surface px-3.5 py-2 text-xs font-semibold text-soft hover:surface-2 disabled:opacity-40' },
+          h(Icon, { name: 'trash' }), 'Clear All')),
+      h('button', { onClick: () => exportCsv(entries), disabled: entries.length === 0,
+        className: 'inline-flex items-center gap-1.5 rounded-xl border border-tint bg-[var(--bg)] px-3.5 py-2 text-xs font-semibold text-purple-600 hover:surface disabled:opacity-40' },
+        h(Icon, { name: 'download' }), 'Export CSV'))
+  );
+};
+
+/* ============ Focus ============ */
+const FocusCard = ({ selected, toggle, customText, setCustomText, extra, setExtra }) =>
+  h('section', { className: 'rounded-2xl border border-tint surface p-6 shadow-sm' },
+    h('div', { className: 'flex items-center gap-2.5' },
+      h('div', { className: 'flex h-8 w-8 items-center justify-center rounded-xl surface-2 text-purple-600' },
+        h(Icon, { name: 'sparkles' })),
+      h('div', null,
+        h('h2', { className: 'text-lg font-semibold' }, 'What should the personalized message focus on?'),
+        h('p', { className: 'text-sm text-soft' }, 'Pick one or more investigation areas.'))),
+    h('div', { className: 'mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
+      FOCUS_OPTIONS.map(o => {
+        const on = selected.includes(o.id);
+        return h('button', { key: o.id, onClick: () => toggle(o.id),
+          className: `flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
+            on ? 'border-purple-500 bg-[var(--bg)] shadow-sm ring-2 ring-purple-500/30' : 'border-tint bg-[var(--bg)]/60 hover:border-tint-strong'
+          }` },
+          h('div', { className: 'flex items-start justify-between gap-2' },
+            h('span', { className: `text-sm font-semibold ${on ? 'text-purple-600' : ''}` }, o.id),
+            h('span', { className: `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+              on ? 'border-purple-600 bg-purple-600 text-white' : 'border-tint surface text-transparent'
+            }` }, h(Icon, { name: 'check', size: 12 }))),
+          h('p', { className: 'mt-1.5 text-xs leading-relaxed text-soft' }, o.description));
+      })
+    ),
+    selected.includes('Custom Focus') && h('div', { className: 'mt-4 rounded-xl border border-tint bg-[var(--bg)] p-4' },
+      h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Custom Focus — what should the AI investigate?'),
+      h('textarea', { rows: 2, value: customText, onChange: e => setCustomText(e.target.value),
+        placeholder: 'e.g., Checkout trust badges, shipping policy clarity, mobile navigation',
+        className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' })),
+    h('div', { className: 'mt-4' },
+      h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Optional additional instruction'),
+      h('input', { value: extra, onChange: e => setExtra(e.target.value),
+        placeholder: 'e.g., End with a CTA offering a short 5-minute walkthrough video',
+        className: 'txt-input w-full rounded-xl border px-4 py-2.5 text-sm' }))
+  );
+
+/* ============ Risk Badge ============ */
+const RiskBadge = ({ level }) => {
+  const map = { low: 'risk-low', medium: 'risk-med', high: 'risk-high' };
+  const label = { low: 'Low risk', medium: 'Medium risk', high: 'High risk' };
+  return h('span', { className: `inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${map[level]}` },
+    h(Icon, { name: 'shield', size: 12 }), label[level]);
+};
+
+/* ============ Preview & Test ============ */
+const PreviewTest = ({ recipients, focuses, customFocus, extra, isGenerating, onGenerate, sender, noStore }) => {
+  const [open, setOpen] = useState(false);
+  const [selectedEmail, setSelectedEmail] = useState('');
+  const [testTarget, setTestTarget] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [scan, setScan] = useState(null);
+
+  const active = recipients.find(r => r.email === selectedEmail) || recipients[0] || null;
+
+  const runPreview = () => {
+    if (!active) return;
+    setLoading(true);
+    setTimeout(() => {
+      const p = mockGenerate({
+        email: active.email, storeUrl: active.storeUrl, merchantName: active.merchantName,
+        manualIssue: active.manualIssue, focuses, customFocus, extra, sender,
+      });
+      setPreview({ ...p, recipientEmail: active.email, storeUrl: active.storeUrl,
+        storeName: p.investigation.storeName, merchantName: p.investigation.merchantName });
+      setScan(scanContent(p.subject, p.body));
+      setLoading(false);
+    }, 500);
+  };
+
+  const applyFix = () => {
+    if (!preview || !scan) return;
+    const fixed = autoFixContent(preview.subject, preview.body, scan);
+    setPreview({ ...preview, subject: fixed.subject, body: fixed.body });
+    setScan(scanContent(fixed.subject, fixed.body));
+  };
+
+  const openTest = () => {
+    if (!preview) { runPreview(); return; }
+    const to = testTarget.trim() || preview.recipientEmail;
+    window.open(gmailComposeUrl(to, `[TEST] ${preview.subject}`, preview.body), '_blank', 'noopener,noreferrer');
+  };
+
+  return h('section', { className: 'rounded-2xl border border-tint bg-[var(--bg)] shadow-sm' },
+    h('button', { onClick: () => setOpen(v => !v), className: 'flex w-full items-center justify-between px-6 py-4 text-left' },
+      h('div', { className: 'flex items-center gap-2.5' },
+        h('div', { className: 'flex h-8 w-8 items-center justify-center rounded-xl surface-2 text-purple-600' },
+          h(Icon, { name: 'flask' })),
+        h('div', null,
+          h('h3', { className: 'text-base font-semibold' }, 'Preview & Test'),
+          h('p', { className: 'text-xs text-soft' }, 'Inspect one recipient. Store URL is optional — we never invent findings.'))),
+      h(Icon, { name: open ? 'chevup' : 'chevdown', size: 20, className: 'text-soft' })),
+    open && h('div', { className: 'border-t border-tint px-6 py-5 space-y-4' },
+      h('div', { className: 'grid gap-4 sm:grid-cols-2' },
+        h('div', null,
+          h('label', { className: 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-soft' }, 'Recipient to preview'),
+          h('select', { value: active ? active.email : '', onChange: e => setSelectedEmail(e.target.value), disabled: !recipients.length,
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' },
+            !recipients.length ? h('option', { value: '' }, 'No valid recipients') :
+              recipients.map(r => h('option', { key: r.email, value: r.email }, `${r.email}${r.storeUrl ? ` (${r.storeUrl})` : ' (no URL)'}`)))),
+        h('div', null,
+          h('label', { className: 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-soft' }, 'Test recipient (optional)'),
+          h('input', { type: 'email', value: testTarget, onChange: e => setTestTarget(e.target.value), placeholder: 'your-test@gmail.com',
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' }))),
+      h('div', { className: 'flex flex-wrap items-center gap-3' },
+        h('button', { onClick: runPreview, disabled: !active || !focuses.length || loading,
+          className: 'inline-flex items-center gap-2 rounded-xl border border-tint surface px-4 py-2.5 text-sm font-semibold text-purple-600 hover:surface-2 disabled:opacity-40' },
+          h(Icon, { name: loading ? 'loader' : 'eye', className: loading ? 'spin' : '' }), 'Preview'),
+        h('button', { onClick: openTest, disabled: !active || !focuses.length || loading,
+          className: 'inline-flex items-center gap-2 rounded-xl border border-tint bg-[var(--bg)] px-4 py-2.5 text-sm font-semibold text-soft hover:surface disabled:opacity-40' },
+          h(Icon, { name: 'external', className: 'text-purple-600' }), 'Test Email'),
+        h('button', { onClick: onGenerate, disabled: !recipients.length || !focuses.length || isGenerating,
+          className: 'btn-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40' },
+          h(Icon, { name: 'sparkles' }), isGenerating ? 'Generating…' : 'Generate Email Links')),
+      preview && h('div', { className: 'fade-in rounded-2xl border border-tint surface p-4 space-y-3' },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', { className: 'text-xs font-semibold uppercase tracking-wide text-purple-600' },
+            `Preview for ${preview.recipientEmail}${preview.storeName ? ` • ${preview.storeName}` : ''}`),
+          scan && h(RiskBadge, { level: scan.level })),
+        preview.investigation.websiteIssues.length > 0 && h('div', { className: 'rounded-xl bg-[var(--bg)] p-3 text-xs border border-tint' },
+          h('div', { className: 'font-semibold mb-1' }, 'Observed findings:'),
+          h('ul', { className: 'list-disc pl-4 space-y-0.5' },
+            preview.investigation.websiteIssues.map((it, k) => h('li', { key: k }, it)))),
+        h('div', { className: 'rounded-xl bg-[var(--bg)] p-4 border border-tint space-y-2' },
+          h('div', { className: 'text-sm font-semibold' }, `Subject: ${preview.subject}`),
+          h('pre', { className: 'whitespace-pre-wrap font-sans text-sm leading-relaxed text-soft' }, preview.body)),
+        scan && scan.flags.length > 0 && h('div', { className: 'rounded-xl bg-[var(--bg)] p-3 border border-tint space-y-2' },
+          h('div', { className: 'flex items-center justify-between' },
+            h('div', { className: 'text-xs font-semibold uppercase tracking-wide text-soft' }, 'Content risk flags'),
+            scan.flags.some(f => f.fixable) && h('button', { onClick: applyFix,
+              className: 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20' },
+              h(Icon, { name: 'shield', size: 12 }), 'Auto-fix')),
+          h('ul', { className: 'space-y-1.5 text-xs' },
+            scan.flags.map(f => h('li', { key: f.id, className: 'flex items-start gap-2' },
+              h('span', { className: `mt-0.5 inline-block h-1.5 w-1.5 rounded-full flex-shrink-0 ${
+                f.severity === 'high' ? 'bg-rose-500' : f.severity === 'medium' ? 'bg-amber-500' : 'bg-slate-400'
+              }` }),
+              h('div', null,
+                h('div', { className: 'font-semibold' }, f.title),
+                h('div', { className: 'text-mute' }, f.detail)))))),
+        scan && h('div', { className: 'rounded-xl border border-tint bg-[var(--bg)] p-3 text-xs text-mute leading-relaxed' },
+          h('div', { className: 'font-semibold text-soft mb-1' }, 'About this scanner'),
+          'This flags content patterns known to correlate with spam filters. It does not guarantee inbox placement — Gmail also checks your sending domain\'s SPF/DKIM/DMARC, IP reputation, and complaint rates, which no web app can inspect.')
+      )
+    )
+  );
+};
+
+/* ============ Emails List ============ */
+const EmailsList = ({ emails, counts, onOpen, onToggleStatus, onSave, onDelete }) => {
+  const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
+  const [copied, setCopied] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [editScan, setEditScan] = useState(null);
+
+  useEffect(() => {
+    if (editing) setEditScan(scanContent(subject, body));
+  }, [subject, body, editing]);
+
+  const list = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return emails.filter(e => {
+      if (filter !== 'all' && e.status !== filter) return false;
+      if (!query) return true;
+      return e.recipientEmail.toLowerCase().includes(query)
+        || (e.storeName || '').toLowerCase().includes(query)
+        || (e.storeUrl || '').toLowerCase().includes(query)
+        || e.subject.toLowerCase().includes(query);
+    });
+  }, [emails, filter, q]);
+
+  const copy = async (e) => {
+    const ok = await copyText(`Subject: ${e.subject}\n\n${e.body}`);
+    if (ok) { setCopied(e.id); setTimeout(() => setCopied(c => c === e.id ? null : c), 1500); }
+  };
+
+  const clickGmail = (e) => {
+    window.open(gmailComposeUrl(e.recipientEmail, e.subject, e.body), '_blank', 'noopener,noreferrer');
+    onOpen(e);
+  };
+
+  const submitEdit = (ev) => {
+    ev.preventDefault();
+    if (!editing) return;
+    onSave(editing.id, subject, body);
+    setEditing(null);
+  };
+
+  const applyEditFix = () => {
+    if (!editScan) return;
+    const fixed = autoFixContent(subject, body, editScan);
+    setSubject(fixed.subject);
+    setBody(fixed.body);
+  };
+
+  return h('section', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6 shadow-sm' },
+    h('div', { className: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' },
+      h('div', null,
+        h('h2', { className: 'text-lg font-semibold' }, 'Generated Emails'),
+        h('p', { className: 'text-sm text-soft' }, 'Review, open in Gmail, copy, edit, or mark as sent.')),
+      h('div', { className: 'flex items-center gap-3' },
+        h('button', { onClick: () => clickGmail(list.find(x => x.status === 'pending') || list[0]), disabled: list.length === 0, className: 'btn-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-40' },
+          h(Icon, { name: 'sparkles' }), 'Open Next Email'),
+        h('div', { className: 'inline-flex rounded-xl border border-tint surface p-1' },
+          ['all', 'sent', 'pending'].map(f => h('button', { key: f, onClick: () => setFilter(f),
+            className: `flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+              filter === f ? 'bg-[var(--bg)] text-purple-600 shadow-sm' : 'text-soft hover:text-purple-600'
+            }` },
+            h('span', { className: 'capitalize' }, f),
+            h('span', { className: `rounded-full px-2 py-0.5 text-xs ${filter === f ? 'surface-2 text-purple-600' : 'bg-[var(--bg)] text-mute'}` }, counts[f])))))
+    ),
+    h('div', { className: 'relative mt-4' },
+      h('div', { className: 'pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mute' }, h(Icon, { name: 'search' })),
+      h('input', { value: q, onChange: e => setQ(e.target.value), placeholder: 'Search by email, store, URL, or subject',
+        className: 'txt-input w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm' })),
+    
+    // LINK LIST VIEW (Like the screenshot)
+    h('div', { className: 'mt-5 space-y-1' },
+      list.length === 0
+        ? h('div', { className: 'rounded-2xl border border-dashed border-tint surface px-6 py-12 text-center' },
+            h('div', { className: 'flex justify-center text-purple-400' }, h(Icon, { name: 'sparkles', size: 28 })),
+            h('p', { className: 'mt-2 text-sm font-medium' }, emails.length === 0 ? 'No generated emails yet' : 'No matches'),
+            h('p', { className: 'mt-1 text-xs text-mute' }, emails.length === 0 ? 'Add recipients, choose focuses, then generate.' : 'Try clearing your search.'))
+        : list.map((e, idx) => {
+          const sent = e.status === 'sent';
+          return h('div', { key: e.id, className: 'flex flex-col sm:flex-row sm:items-center justify-between p-3 hover:surface rounded-xl transition border border-transparent hover:border-tint' },
+            // Left side: Number + Clickable Email Link
+            h('div', { className: 'flex items-center gap-3' },
+              h('span', { className: 'text-sm text-mute w-6 text-right' }, `${idx + 1}.`),
+              h('a', {
+                href: gmailComposeUrl(e.recipientEmail, e.subject, e.body),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                onClick: () => onOpen(e),
+                className: 'email-link break-all'
+              }, e.recipientEmail)
+            ),
+            // Right side: Actions
+            h('div', { className: 'flex items-center gap-2 mt-2 sm:mt-0' },
+              h('span', { className: `inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${sent ? 'risk-low' : 'risk-med'}` },
+                h(Icon, { name: sent ? 'checkcircle' : 'clock', size: 12 }), sent ? 'Sent' : 'Pending'),
+              h('button', { onClick: () => copy(e), className: 'p-1.5 text-mute hover:text-purple-600 rounded-lg transition' }, h(Icon, { name: 'copy', size: 16 })),
+              h('button', { onClick: () => { setEditing(e); setSubject(e.subject); setBody(e.body); }, className: 'p-1.5 text-mute hover:text-purple-600 rounded-lg transition' }, h(Icon, { name: 'edit', size: 16 })),
+              h('button', { onClick: () => onToggleStatus(e), className: `px-2 py-1 text-[11px] font-semibold rounded-md border ${sent ? 'border-emerald-500/30 text-emerald-700' : 'border-tint text-soft'}` }, sent ? 'Unmark' : 'Mark Sent'),
+              h('button', { onClick: () => onDelete(e.id), className: 'p-1.5 text-mute hover:text-rose-600 rounded-lg transition' }, h(Icon, { name: 'trash', size: 16 }))
+            )
+          );
+        })),
+    editing && h('div', { className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4' },
+      h('form', { onSubmit: submitEdit, className: 'w-full max-w-2xl rounded-2xl bg-[var(--bg)] p-6 shadow-xl border border-tint' },
+        h('div', { className: 'flex items-start justify-between' },
+          h('div', null,
+            h('h3', { className: 'text-lg font-semibold' }, 'Edit Email'),
+            editScan && h('div', { className: 'mt-1' }, h(RiskBadge, { level: editScan.level }))),
+          h('button', { type: 'button', onClick: () => setEditing(null), className: 'rounded-lg p-1 hover:surface' },
+            h(Icon, { name: 'x', size: 20 }))),
+        h('div', { className: 'mt-4 space-y-3' },
+          h('input', { value: subject, onChange: e => setSubject(e.target.value),
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' }),
+          h('textarea', { rows: 12, value: body, onChange: e => setBody(e.target.value),
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' })),
+        editScan && editScan.flags.length > 0 && h('div', { className: 'mt-3 rounded-xl border border-tint surface p-3 space-y-2' },
+          h('div', { className: 'flex items-center justify-between' },
+            h('div', { className: 'text-xs font-semibold uppercase tracking-wide text-soft' }, 'Risk flags'),
+            editScan.flags.some(f => f.fixable) && h('button', { type: 'button', onClick: applyEditFix,
+              className: 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20' },
+              h(Icon, { name: 'shield', size: 12 }), 'Auto-fix')),
+          h('ul', { className: 'space-y-1 text-xs' },
+            editScan.flags.map(f => h('li', { key: f.id }, h('span', { className: 'font-semibold' }, f.title), ' — ', f.detail)))),
+        h('div', { className: 'mt-4 flex justify-end gap-2' },
+          h('button', { type: 'button', onClick: () => setEditing(null),
+            className: 'rounded-xl border border-tint surface px-4 py-2 text-sm font-medium hover:surface-2' }, 'Cancel'),
+          h('button', { type: 'submit', className: 'btn-gradient rounded-xl px-4 py-2 text-sm font-semibold text-white' }, 'Save')))
+    )
+  );
+};
+
+/* ============ Leads Page ============ */
+const LeadsPage = ({ leadsRawText, setLeadsRawText, leadsFileName, setLeadsFileName, onSendToDashboard }) => {
+  const [mode, setMode] = useState('all');
+  const [chunkSize, setChunkSize] = useState(50);
+  const [copied, setCopied] = useState(null);
+  const fileRef = useRef(null);
+
+  // ROW-BY-ROW EXTRACTION ENGINE
+  const parsed = useMemo(() => {
+    const seen = new Set();
+    const entries = [];
+    (leadsRawText || '').split(/\r?\n/).forEach((line, idx) => {
+      const t = line.trim();
+      if (!t) return;
+
+      if (/email|e-mail/i.test(t) && /url|website|store|domain/i.test(t)) return;
+
+      let foundEmail = null;
+      const emailMatch = t.match(/[^\s@<>()[\]\\.,;:\s@"]+(\.[^\s@<>()[\]\\.,;:\s@"]+)*@[^\s@<>()[\]\\.,;:\s@"]+\.[^\s@<>()[\]\\.,;:\s@"]{2,}/i);
+      if (emailMatch && EMAIL_RE.test(emailMatch[0])) {
+        foundEmail = emailMatch[0].toLowerCase();
+      }
+
+      if (!foundEmail || seen.has(foundEmail)) return;
+      seen.add(foundEmail);
+
+      let foundUrl = null;
+      const parts = t.split(',');
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i].trim();
+        if (part && !part.includes('@')) {
+          const u = normalizeUrl(part);
+          if (u.valid && u.url) { foundUrl = u.url; break; }
+        }
+      }
+
+      entries.push({
+        email: foundEmail,
+        storeUrl: foundUrl,
+        type: isFreeMail(foundEmail) ? 'personal' : 'domain',
+        line: idx + 1,
+      });
+    });
+    return entries;
+  }, [leadsRawText]);
+
+  const filtered = useMemo(() => {
+    if (mode === 'all') return parsed;
+    return parsed.filter(e => e.type === mode);
+  }, [parsed, mode]);
+
+  const chunks = useMemo(() => {
+    if (!chunkSize || chunkSize < 1) return [filtered];
+    const out = [];
+    for (let i = 0; i < filtered.length; i += chunkSize) {
+      out.push(filtered.slice(i, i + chunkSize));
+    }
+    return out;
+  }, [filtered, chunkSize]);
+
+  const personal = parsed.filter(e => e.type === 'personal').length;
+  const domain = parsed.filter(e => e.type === 'domain').length;
+  const withUrl = parsed.filter(e => e.storeUrl).length;
+
+  const handleFile = (file) => {
+    if (!file) return;
+    setLeadsFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      setLeadsRawText(text);
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDrop = (ev) => {
+    ev.preventDefault();
+    const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) handleFile(f);
+  };
+
+  const formatForClipboard = (chunk) =>
+    chunk.map(e => e.storeUrl ? `${e.email}, ${e.storeUrl}` : e.email).join('\n');
+
+  const copyChunk = async (chunk, idx) => {
+    const ok = await copyText(formatForClipboard(chunk));
+    if (ok) { setCopied(idx); setTimeout(() => setCopied(c => c === idx ? null : c), 1500); }
+  };
+
+  const copyAll = async () => {
+    const ok = await copyText(formatForClipboard(filtered));
+    if (ok) { setCopied('all'); setTimeout(() => setCopied(null), 1500); }
+  };
+
+  const downloadChunk = (chunk, idx) => {
+    const csv = chunk.map(e => `"${e.email}","${e.storeUrl || ''}"`).join('\n');
+    downloadBlob(csv, 'text/csv', `elevixtech-chunk-${idx+1}.csv`);
+  };
+
+  const sendChunkToDashboard = (chunk) => {
+    const text = formatForClipboard(chunk);
+    onSendToDashboard(text);
+  };
+
+  return h('div', { className: 'space-y-6' },
+    h('section', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6 shadow-sm' },
+      h('div', { className: 'flex items-center gap-2.5 mb-4' },
+        h('div', { className: 'flex h-8 w-8 items-center justify-center rounded-xl surface-2 text-purple-600' },
+          h(Icon, { name: 'upload' })),
+        h('div', null,
+          h('h2', { className: 'text-lg font-semibold' }, 'Lead File Upload & Segmentation'),
+          h('p', { className: 'text-sm text-soft' }, 'Upload a CSV/TXT. Automatically pair email and store URL into copy-ready chunks.'))),
+      h('div', {
+        onDragOver: (e) => e.preventDefault(),
+        onDrop: handleDrop,
+        className: 'rounded-2xl border-2 border-dashed border-tint surface p-8 text-center cursor-pointer hover:border-tint-strong',
+        onClick: () => fileRef.current && fileRef.current.click()
+      },
+        h('input', { ref: fileRef, type: 'file', accept: '.csv,.txt,text/csv,text/plain',
+          className: 'hidden',
+          onChange: e => handleFile(e.target.files && e.target.files[0]) }),
+        h('div', { className: 'flex justify-center text-purple-500 mb-2' }, h(Icon, { name: 'upload', size: 28 })),
+        h('p', { className: 'text-sm font-medium' }, leadsFileName ? `Loaded: ${leadsFileName}` : 'Click to upload or drag & drop'),
+        h('p', { className: 'text-xs text-mute mt-1' }, 'Accepted: .csv, .txt — one entry per line: email, storeUrl')
+      ),
+      h('div', { className: 'mt-4' },
+        h('label', { className: 'mb-1.5 block text-sm font-medium' }, 'Or paste leads here'),
+        h('textarea', { rows: 6, value: leadsRawText, onChange: e => setLeadsRawText(e.target.value),
+          placeholder: 'merchant1@theirstore.com, https://theirstore.com\nsomeone@gmail.com, https://theirstore.com\nanother@brand.co',
+          className: 'txt-input w-full rounded-xl border px-4 py-3 text-sm font-mono' }))
+    ),
+    parsed.length > 0 && h('section', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6 shadow-sm' },
+      h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
+        h(Stat, { label: 'Total unique', value: parsed.length }),
+        h(Stat, { label: 'Personal email', value: personal, tone: 'amber' }),
+        h(Stat, { label: 'Domain email', value: domain, tone: 'emerald' }),
+        h(Stat, { label: 'With store URL', value: withUrl })),
+      h('div', { className: 'mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3' },
+        h('div', { className: 'inline-flex rounded-xl border border-tint surface p-1 self-start' },
+          ['all', 'personal', 'domain'].map(m => h('button', { key: m, onClick: () => setMode(m),
+            className: `px-3.5 py-1.5 text-sm font-medium rounded-lg capitalize transition ${
+              mode === m ? 'bg-[var(--bg)] text-purple-600 shadow-sm' : 'text-soft hover:text-purple-600'
+            }` },
+            m === 'all' ? `All (${parsed.length})` : m === 'personal' ? `Personal (${personal})` : `Domain (${domain})`))),
+        h('div', { className: 'flex items-center gap-2' },
+          h('label', { className: 'text-sm text-soft' }, 'Chunk size:'),
+          h('input', { type: 'number', min: 1, value: chunkSize, onChange: e => setChunkSize(Math.max(1, Number(e.target.value) || 1)),
+            className: 'txt-input w-20 rounded-lg border px-2 py-1.5 text-sm' }),
+          h('button', { onClick: copyAll,
+            className: 'inline-flex items-center gap-1.5 rounded-lg border border-tint surface px-3 py-1.5 text-xs font-semibold text-purple-600 hover:surface-2' },
+            h(Icon, { name: 'copy' }), copied === 'all' ? 'Copied!' : 'Copy all'))
+      ),
+      h('p', { className: 'mt-2 text-xs text-mute' },
+        'Each chunk is copy-ready: email, storeUrl per line — paste directly into the Recipients box on Dashboard.'),
+      h('div', { className: 'mt-4 space-y-3' },
+        chunks.map((chunk, idx) => h('div', { key: idx, className: 'rounded-xl border border-tint surface p-4' },
+          h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+            h('div', { className: 'text-sm font-semibold' }, `Chunk ${idx + 1} · ${chunk.length} lead${chunk.length === 1 ? '' : 's'}`),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              h('button', { onClick: () => copyChunk(chunk, idx),
+                className: 'inline-flex items-center gap-1.5 rounded-lg border border-tint bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-purple-600 hover:surface' },
+                h(Icon, { name: 'copy' }), copied === idx ? 'Copied!' : 'Copy chunk'),
+              h('button', { onClick: () => downloadChunk(chunk, idx),
+                className: 'inline-flex items-center gap-1.5 rounded-lg border border-tint bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-soft hover:surface' },
+                h(Icon, { name: 'download' }), 'CSV'),
+              h('button', { onClick: () => sendChunkToDashboard(chunk),
+                className: 'btn-gradient inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white' },
+                h(Icon, { name: 'sparkles' }), 'Send to Dashboard'))),
+          // Shows exactly "email, storeUrl"
+          h('pre', { className: 'mt-2 max-h-40 overflow-y-auto rounded-lg bg-[var(--bg)] p-3 text-xs text-soft font-mono whitespace-pre-wrap border border-tint' },
+            formatForClipboard(chunk))))
+      )
+    ),
+    parsed.length === 0 && leadsRawText.length > 0 && h('div', { className: 'rounded-xl border border-amber-500/40 risk-med p-3 text-sm' },
+      'No valid leads parsed. Ensure each line starts with a valid email.')
+  );
+};
+
+/* ============ Analytics (Last 24 Hours Tracker) ============ */
+const AnalyticsView = ({ emails }) => {
+  const [windowStart] = useState(Date.now() - 24 * 60 * 60 * 1000);
+  
+  const stats = useMemo(() => {
+    let opened = 0; let sent = 0;
+    emails.forEach(e => {
+      // Check if sent in last 24h
+      if (e.status === 'sent' && new Date(e.updatedAt).getTime() > windowStart) sent++;
+      // Check if opened in last 24h (using lastOpenedAt)
+      if (e.openedCount > 0 && e.lastOpenedAt && new Date(e.lastOpenedAt).getTime() > windowStart) opened++;
+    });
+    return { opened, sent };
+  }, [emails, windowStart]);
+
+  return h('div', { className: 'space-y-6 mt-8' },
+    h('div', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6 shadow-sm' },
+      h('h3', { className: 'text-base font-semibold flex items-center gap-2 mb-4' }, h(Icon, { name: 'clock', size: 18 }), 'Last 24 hours'),
+      h('div', { className: 'grid grid-cols-2 gap-4' },
+        h('div', { className: 'rounded-xl border border-tint surface p-6 text-center' },
+          h('div', { className: 'text-2xl font-bold' }, stats.opened),
+          h('div', { className: 'text-sm text-soft' }, 'Links opened')),
+        h('div', { className: 'rounded-xl border border-tint surface p-6 text-center' },
+          h('div', { className: 'text-2xl font-bold' }, stats.sent),
+          h('div', { className: 'text-sm text-soft' }, 'Marked sent'))),
+      h('p', { className: 'text-xs text-mute mt-4 text-center' }, '"Opened" means you clicked a Gmail link here. "Marked sent" is your confirmation; Elevixtech Send cannot verify actual delivery.'))
+  );
+};
+
+/* ============ Prospects ============ */
+const ProspectsView = ({ emails }) => {
+  const prospects = useMemo(() => {
+    const m = new Map();
+    emails.forEach(e => {
+      const k = e.recipientEmail;
+      if (!m.has(k)) m.set(k, { email: k, storeName: e.storeName, storeUrl: e.storeUrl, count: 0 });
+      m.get(k).count++;
+    });
+    return Array.from(m.values());
+  }, [emails]);
+
+  return h('div', { className: 'rounded-2xl border border-tint bg-[var(--bg)] p-6' },
+    h('div', { className: 'flex items-center gap-2 mb-4' },
+      h('div', { className: 'text-purple-600' }, h(Icon, { name: 'users', size: 20 })),
+      h('h2', { className: 'text-lg font-semibold' }, `Prospects (${prospects.length})`)),
+    prospects.length === 0 ? h('p', { className: 'text-sm text-soft' }, 'No prospects yet.') :
+      h('div', { className: 'space-y-2' },
+        prospects.map(p => h('div', { key: p.email,
+          className: 'flex items-center justify-between rounded-xl border border-tint surface p-3 text-sm' },
+          h('div', null,
+            h('div', { className: 'font-semibold' }, p.email),
+            h('div', { className: 'text-xs text-mute' }, `${p.storeName || p.storeUrl || '—'} · ${p.count} email(s)`)),
+          h('div', { className: 'text-purple-400' }, h(Icon, { name: 'mail' })))))
+  );
+};
+
+/* ============ Settings ============ */
+const SettingsModal = ({ onClose, sender, setSender }) => {
+  const [name, setName] = useState(sender.name);
+  const [role, setRole] = useState(sender.role);
+  const save = (e) => { e.preventDefault(); setSender({ ...sender, name: name.trim(), role: role.trim() }); onClose(); };
+  return h('div', { className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4' },
+    h('form', { onSubmit: save, className: 'w-full max-w-lg rounded-2xl bg-[var(--bg)] p-6 shadow-xl border border-tint' },
+      h('div', { className: 'flex items-start justify-between' },
+        h('h3', { className: 'text-lg font-semibold' }, 'Settings'),
+        h('button', { type: 'button', onClick: onClose, className: 'rounded-lg p-1 hover:surface' }, h(Icon, { name: 'x', size: 20 }))),
+      h('div', { className: 'mt-3 rounded-xl border border-amber-500/40 risk-med p-3 text-xs leading-relaxed' },
+        h('strong', null, 'Preview mode. '), 'No server is running. AI generation is simulated locally. In production, GEMINI_API_KEY lives on the server only.'),
+      h('div', { className: 'mt-4 space-y-3' },
+        h('label', { className: 'block text-sm' },
+          h('span', { className: 'mb-1 block font-medium' }, 'Sender name'),
+          h('input', { value: name, onChange: e => setName(e.target.value),
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' })),
+        h('label', { className: 'block text-sm' },
+          h('span', { className: 'mb-1 block font-medium' }, 'Sender role'),
+          h('input', { value: role, onChange: e => setRole(e.target.value),
+            className: 'txt-input w-full rounded-xl border px-3.5 py-2.5 text-sm' }))),
+      h('div', { className: 'mt-5 flex justify-end gap-2' },
+        h('button', { type: 'button', onClick: onClose, className: 'rounded-xl border border-tint surface px-4 py-2 text-sm font-medium hover:surface-2' }, 'Cancel'),
+        h('button', { type: 'submit', className: 'btn-gradient rounded-xl px-4 py-2 text-sm font-semibold text-white' }, 'Save')))
+  );
+};
+
+/* ============ Footer ============ */
+const Footer = () =>
+  h('footer', { className: 'border-t border-tint bg-[var(--bg)] mt-12' },
+    h('div', { className: 'mx-auto max-w-6xl px-4 sm:px-6 py-8' },
+      h('div', { className: 'grid gap-6 sm:grid-cols-2' },
+        h('div', null,
+          h('div', { className: 'flex items-center gap-2.5' },
+            h('div', { className: 'flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-pink-500 text-white' },
+              h(Icon, { name: 'sparkles', size: 16 })),
+            h('span', { className: 'text-base font-bold' }, 'Elevixtech', h('span', { className: 'text-purple-600' }, 'Send'))),
+          h('p', { className: 'mt-2 text-sm text-soft max-w-md' },
+            'Personalized AI outreach for e-commerce. Built for accuracy, honesty, and results.')),
+        h('div', { className: 'sm:text-right space-y-2' },
+          h('div', { className: 'text-sm font-semibold' }, 'Contact'),
+          h('a', { href: 'mailto:evanscommerce.inc@gmail.com',
+            className: 'block text-sm text-purple-600 hover:underline break-all' },
+            h('span', { className: 'inline-flex items-center gap-1.5' },
+              h(Icon, { name: 'mail', size: 14 }), 'evanscommerce.inc@gmail.com')),
+          h('a', { href: 'https://wa.me/2348027239047', target: '_blank', rel: 'noopener noreferrer',
+            className: 'block text-sm text-purple-600 hover:underline' },
+            h('span', { className: 'inline-flex items-center gap-1.5' },
+              h(Icon, { name: 'external', size: 14 }), 'WhatsApp · 08027239047')))),
+      h('div', { className: 'mt-6 pt-6 border-t border-tint text-center text-xs text-mute' },
+        'Developed, founded, and created by ', h('span', { className: 'font-semibold text-soft' }, 'Evans'), '.'))
+  );
+
+/* ============ App ============ */
+const SAMPLE = `merchant1@gmail.com, https://lumenwear.com, Sarah
+merchant2@gmail.com, https://roastandbean.com
+merchant3@rosewoodhome.co, https://rosewoodhome.co, Marcus
+merchant4@gmail.com
+merchant5@gmail.com, https://rosewoodhome.co
+merchant6@gmail.com, https://lumenwear.com`;
+
+function App() {
+  const [tab, setTab] = useState('dashboard');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sender, setSender] = useState({ name: 'Alex', role: 'E-commerce Growth Specialist' });
+  const [theme, setTheme] = useState('light');
+
+  // Persisted state for Dashboard
+  const [rawText, setRawText] = useState(SAMPLE);
+  const [commonUrl, setCommonUrl] = useState('');
+  const [batchIssue, setBatchIssue] = useState('');
+  const [focuses, setFocuses] = useState([]);
+  const [customFocus, setCustomFocus] = useState('');
+  const [extra, setExtra] = useState('');
+
+  // Persisted state for Leads (so they don't fade away when switching tabs)
+  const [leadsRawText, setLeadsRawText] = useState('');
+  const [leadsFileName, setLeadsFileName] = useState(null);
+
+  const [emails, setEmails] = useState([]);
+  const [generating, setGenerating] = useState(false);
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark'); else root.classList.remove('dark');
+  }, [theme]);
+
+  const parsed = useMemo(() => parseRecipients(rawText, commonUrl, batchIssue), [rawText, commonUrl, batchIssue]);
+  const counts = useMemo(() => {
+    const sent = emails.filter(e => e.status === 'sent').length;
+    return { all: emails.length, sent, pending: emails.length - sent };
+  }, [emails]);
+
+  const toggleFocus = (f) => setFocuses(prev => prev.includes(f) ? prev.filter(x => x !== f) : [...prev, f]);
+
+  const generate = () => {
+    const batch = parsed.valid;
+    if (!batch.length || !focuses.length) return;
+    setGenerating(true); setBanner(null);
+    setTimeout(() => {
+      const created = batch.map((b, i) => {
+        const g = mockGenerate({ email: b.email, storeUrl: b.storeUrl, merchantName: b.merchantName,
+          manualIssue: b.manualIssue, focuses, customFocus, extra, sender });
+        return {
+          id: `email-${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}`,
+          recipientEmail: b.email, storeUrl: b.storeUrl, storeName: g.investigation.storeName,
+          merchantName: g.investigation.merchantName, subject: g.subject, body: g.body,
+          focuses: focuses.slice(), investigation: g.investigation, needsInfo: g.needsInfo,
+          status: 'pending', openedCount: 0, lastOpenedAt: null,
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        };
+      });
+      setEmails(prev => [...created, ...prev]);
+      setBanner({ kind: 'success', message: `Generated ${created.length} personalized email(s).` });
+      setGenerating(false);
+    }, 800);
+  };
+
+  const toggleStatus = (e) => {
+    const next = e.status === 'sent' ? 'pending' : 'sent';
+    setEmails(prev => prev.map(x => x.id === e.id ? { ...x, status: next, updatedAt: new Date().toISOString() } : x));
+  };
+  const trackOpen = (e) => {
+    setEmails(prev => prev.map(x => x.id === e.id ? { ...x, openedCount: x.openedCount + 1, lastOpenedAt: new Date().toISOString() } : x));
+  };
+  const saveEdit = (id, subject, body) => {
+    setEmails(prev => prev.map(x => x.id === id ? { ...x, subject, body, updatedAt: new Date().toISOString() } : x));
+  };
+  const removeEmail = (id) => setEmails(prev => prev.filter(x => x.id !== id));
+
+  const sendToDashboard = (text) => {
+    setRawText(text);
+    setTab('dashboard');
+    setBanner({ kind: 'success', message: 'Chunk loaded into Dashboard recipients. Choose focuses and generate.' });
+  };
+
+  return h('div', { className: 'min-h-screen bg-[var(--bg)]' },
+    h(Header, { active: tab, onTab: setTab, onSettings: () => setSettingsOpen(true), theme, onToggleTheme: () => setTheme(t => t === 'dark' ? 'light' : 'dark') }),
+    h('main', { className: 'mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6' },
+      tab === 'dashboard' && h(Fragment, null,
+        h(RecipientsCard, { rawText, setRawText, commonUrl, setCommonUrl, batchIssue, setBatchIssue,
+          entries: parsed.entries, validCount: parsed.valid.length,
+          invalidCount: parsed.invalid.length, duplicateCount: parsed.duplicateCount, commonValid: parsed.commonValid }),
+        h(FocusCard, { selected: focuses, toggle: toggleFocus, customText: customFocus, setCustomText: setCustomFocus, extra, setExtra }),
+        h(PreviewTest, { recipients: parsed.valid, focuses, customFocus, extra, isGenerating: generating, onGenerate: generate, sender }),
+        banner && h('div', { className: `fade-in rounded-xl border p-3 text-sm ${
+          banner.kind === 'error' ? 'border-rose-500/40 risk-high' : 'border-emerald-500/40 risk-low'
+        }` }, banner.message),
+        h(EmailsList, { emails, counts, onOpen: trackOpen, onToggleStatus: toggleStatus, onSave: saveEdit, onDelete: removeEmail }),
+        h(AnalyticsView, { emails })
+      ),
+      tab === 'leads' && h(LeadsPage, { 
+        leadsRawText, setLeadsRawText, 
+        leadsFileName, setLeadsFileName, 
+        onSendToDashboard: sendToDashboard 
+      }),
+      tab === 'analytics' && h(AnalyticsView, { emails }),
+      tab === 'prospects' && h(ProspectsView, { emails })
+    ),
+    h(Footer),
+    settingsOpen && h(SettingsModal, { onClose: () => setSettingsOpen(false), sender, setSender })
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+</script>
+</body>
+</html>
